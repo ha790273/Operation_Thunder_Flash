@@ -7,10 +7,6 @@
 
 
 
-
-
-
-
 // Drivetrain Motors
 constexpr std::int8_t leftFrontPort = 1;
 constexpr std::int8_t leftBackPort = 2;
@@ -19,8 +15,7 @@ constexpr std::int8_t rightBackPort = -4;
 
 
 
-
-// Cascade Motors
+// Subsystem / Cascade Motors
 constexpr std::int8_t intakeMotorPort = 8;
 constexpr std::int8_t wristMotorPort = 9;
 constexpr std::int8_t rollerMotorPort = 20;
@@ -60,16 +55,13 @@ pros::Motor CascadeRight(CascadeLiftMotorPort2);
 
 // Imu and Sensors
 
+pros::Imu imu(21); // Create an imu on port 21
 
-/*
+pros::Rotation vertical_sensor(-5);
+pros::Rotation horizontal_sensor(-6);
 
-
-
-pros::Rotation vertical_sensor(5);
-pros::Rotation horizontal_sensor(6);
-*/
-
-pros::Imu imu(21);// create an imu on port 10
+lemlib::TrackingWheel vertical_tracking_wheel(&vertical_sensor, lemlib::Omniwheel::NEW_2, -2.95);
+lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_sensor, lemlib::Omniwheel::NEW_2, 2.83);
 
 
 
@@ -88,24 +80,20 @@ pros::MotorGroup right_motors({rightFrontPort, rightBackPort}, pros::MotorGearse
 // Drivetrain and odometry
 lemlib::Drivetrain drivetrain(&left_motors, // left motor group
                               &right_motors, // right motor group
-                              12, // 10 inch track width
+                              12.34, // 12 inch track width
                               lemlib::Omniwheel::NEW_275, // using new 2.75" omni wheels
                               450, // drivetrain rpm is 450
                               2 // horizontal drift is 2 (for now)
 );
 
 
-/*
-lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_sensor, lemlib::Omniwheel::NEW_2, -5.75);
-lemlib::TrackingWheel vertical_tracking_wheel(&vertical_sensor, lemlib::Omniwheel::NEW_2, -2.75);
 
-*/
 
 
 // Odom Sensors [Vertical Tracking Wheel, Horizontal and IMU]
-lemlib::OdomSensors sensors(nullptr, // vertical tracking wheel 1, set to null
+lemlib::OdomSensors sensors(&vertical_tracking_wheel, // vertical tracking wheel 1, set to null
                             nullptr, // vertical tracking wheel 2, set to nullptr as we are using IMEs
-                            nullptr, // horizontal tracking wheel 1
+                            &horizontal_tracking_wheel, // horizontal tracking wheel 1
                             nullptr, // horizontal tracking wheel 2, set to nullptr as we don't have a second one
                             &imu // inertial sensor
 );
@@ -135,15 +123,16 @@ lemlib::ControllerSettings lateral_controller(10, // proportional gain (kP)
 
 
 //! Tuning this first
-lemlib::ControllerSettings angular_controller(2, // proportional gain (kP)
-                                              0, // integral gain (kI)
-                                              10, // derivative gain (kD)
-                                              0, // anti windup
-                                              0, // small error range, in degrees
-                                              0, // small error range timeout, in milliseconds
-                                              0, // large error range, in degrees
-                                              0, // large error range timeout, in milliseconds
-                                              0 // maximum acceleration (slew)
+lemlib::ControllerSettings angular_controller(
+    2,    // kP
+    0,    // kI
+    10,   // kD
+    3,    // Anti-windup
+    1,    // Small error range (degrees)
+    100,  // Small error timeout (ms)
+    3,    // Large error range (degrees)
+    500,  // Large error timeout (ms)
+    0     // Slew
 );
 
 

@@ -19,15 +19,13 @@ extern lemlib::Drivetrain drivetrain;
 
 // Odometry
 extern lemlib::OdomSensors sensors;
-// extern pros::Imu imu;
+extern pros::Imu imu;
 
 
-/*
+
 extern pros::Rotation vertical_sensor;
 extern pros::Rotation horizontal_sensor;
 
-
-*/
 
 // PID controllers
 extern lemlib::ControllerSettings lateral_controller;

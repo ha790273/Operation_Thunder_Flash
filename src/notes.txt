@@ -1,0 +1,24 @@
+Version 0.2.5
+
+Last change: 12/03/2026
+
+
+* a
+! Alerts
+? Query
+TODO:
+
+
+
+Update Changes: 
+
+*   Changed the style of the code and made it a bit more cleaner
+*   Moved the commited code from opcontrol into "extraCode.txt"
+*   Added notes.txt for notes and version information
+
+
+
+TODO: Tune PIDS in robotConfigs and configure rotation sensors
+
+
+

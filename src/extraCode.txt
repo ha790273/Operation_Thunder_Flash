@@ -1,0 +1,94 @@
+       Vincent opcontrol code
+       
+       
+        int leftY = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
+        int rightX = master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
+
+
+        // move the robot
+        chassis.arcade(-leftY, rightX, false, 0.5);
+
+        MotorTemps.update();
+   
+        // ! Change the trigger button to another button later
+        // Intake controls
+
+        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+            intake.move(MaxSpeed);
+        }
+        else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+            intake.move(-MaxSpeed);
+        }
+        else {
+            intake.move(Stop);
+        }
+
+        if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)){
+            wing.set_value(true);
+        } 
+        
+        if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+            wing.set_value(false);
+        }
+
+        // Cascade lift controls
+        
+
+          // delay to save resources
+        pros::delay(25);
+
+
+
+--------------------------------------------------------
+
+        Lucas opcontrol code:
+
+
+        int activeTargetEncoder = 0;
+    int currentPresetIndex = -1; // -1 means at bottom/home (0)
+
+        int leftY = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
+        int rightX = master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
+        chassis.arcade(-leftY, rightX, false, 0.5);
+
+        MotorTemps.update();
+
+        // Tap X to step up to the next preset height
+        if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+            currentPresetIndex++;
+            if (currentPresetIndex > 8) currentPresetIndex = 8; // Cap at highest preset
+            activeTargetEncoder = liftHeights[currentPresetIndex];
+        }
+
+        // Tap B to send the lift back down to the bottom (0)
+        if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+            currentPresetIndex = -1;
+            activeTargetEncoder = 0;
+        }
+
+        // Cascade Lift: Manual control on R1/R2, otherwise holds target preset
+        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+            CascadeLeft.move(LIFT_SPEED);
+            CascadeRight.move(LIFT_SPEED);
+            activeTargetEncoder = CascadeLeft.get_position();
+        }
+        else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+            CascadeLeft.move(-LIFT_SPEED);
+            CascadeRight.move(-LIFT_SPEED);
+            activeTargetEncoder = CascadeLeft.get_position();
+        }
+        else {
+            CascadeLeft.move_absolute(activeTargetEncoder, LIFT_SPEED);
+            CascadeRight.move_absolute(activeTargetEncoder, LIFT_SPEED);
+        }
+
+        // Vincent's intake controls
+        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+            intake.move(MaxSpeed);
+        }
+        else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+            intake.move(-MaxSpeed);
+        }
+        else {
+            intake.move(Stop);
+        }

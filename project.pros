@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Override 2026-2027",
+    "project_name": "Override Main",
     "target": "v5",
     "templates": {
       "LemLib": {
@@ -661,7 +661,7 @@
       }
     },
     "upload_options": {
-      "description": "Fish",
+      "description": "Override V0.2.5",
       "icon": "X",
       "slot": 3
     },
